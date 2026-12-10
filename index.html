@@ -95,6 +95,20 @@
       filter: brightness(0.96);
     }
 
+    /* STEP 1 Member Choice Buttons: Subtle Warm-Tinted Gradients */
+    .member-choice-btn {
+      border: 1px solid rgba(188, 152, 118, 0.42);
+      box-shadow: 0 6px 16px -8px rgba(68, 42, 26, 0.16), inset 0 1px 0 rgba(255, 250, 240, 0.72);
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .member-choice-btn:hover {
+      border-color: rgba(196, 107, 82, 0.65);
+      box-shadow: 0 10px 22px -10px rgba(122, 70, 54, 0.24), inset 0 1px 0 rgba(255, 250, 240, 0.85);
+    }
+    .member-choice-btn:active {
+      transform: scale(0.988);
+    }
+
     /* Step Slide Animations */
     @keyframes slideFromRight {
       from { opacity: 0; transform: translateX(18px); }
@@ -447,6 +461,21 @@
           <div id="dash-payment-breakdown" class="grid grid-cols-2 gap-2"></div>
         </div>
 
+        <!-- Google Sheets Monthly Report Generator -->
+        <div class="glass-card p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-[#2C221A]">スプレッドシートにまとめ保存</h3>
+            <span class="text-[10px] font-bold text-[#786655]">表・円グラフ自動作成</span>
+          </div>
+          <button id="btn-create-gas-summary" type="button" class="btn-primary-warm w-full py-3.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>スプレッドシートに今月のまとめを作成</span>
+          </button>
+          <div id="gas-summary-status-box" class="hidden p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
+        </div>
+
         <!-- Full Transaction History with Edit & Delete -->
         <div class="glass-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -546,9 +575,32 @@
           <div id="gas-diagnostic-box" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
         </div>
 
-        <!-- 6. JSON Backup Export / Import -->
+        <!-- 6. Customizable Local Data Archiving -->
         <div class="glass-card p-5 space-y-3">
-          <h2 class="text-sm font-extrabold text-[#2C221A]">6. バックアップ</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-[#2C221A]">6. 古いデータの端末整理</h2>
+            <span id="archive-target-count" class="px-2.5 py-1 rounded-full bg-[#C46B52]/14 text-[#A8543E] text-[10px] font-extrabold tabular-nums shrink-0">対象データ：0件</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="archive-period-select" class="warm-field rounded-xl px-3 py-2.5 text-xs font-bold flex-1">
+              <option value="3">3ヶ月以上前</option>
+              <option value="6" selected>6ヶ月以上前</option>
+              <option value="12">1年以上前</option>
+              <option value="36">3年以上前</option>
+            </select>
+            <button id="btn-run-archive" type="button" class="px-4 py-2.5 rounded-xl bg-[#F1E5D2] hover:bg-[#E5D5BC] border border-[#D5C1A5] text-xs font-extrabold text-[#A8543E] active:scale-95 transition shrink-0">
+              端末から整理
+            </button>
+          </div>
+          <p class="text-[11px] font-semibold text-[#786655] leading-relaxed">
+            スマホ内の古い明細のみを削除して動作を軽くします（スプレッドシートのデータは消えません）。
+          </p>
+        </div>
+
+        <!-- 7. JSON Backup Export / Import -->
+        <div class="glass-card p-5 space-y-3">
+          <h2 class="text-sm font-extrabold text-[#2C221A]">7. バックアップ</h2>
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-export-json" type="button" class="py-2.5 rounded-xl bg-[#F1E5D2] hover:bg-[#E5D5BC] border border-[#D5C1A5] text-xs font-bold text-[#2C221A] transition">
               JSON書き出し
@@ -713,58 +765,68 @@
       'linear-gradient(135deg, #6B536E 0%, #B87456 100%)'
     ];
 
+    const MEMBER_BUTTON_SURFACES = [
+      'linear-gradient(135deg, rgba(196, 107, 82, 0.16) 0%, rgba(198, 146, 73, 0.12) 55%, rgba(250, 243, 230, 0.92) 100%)',
+      'linear-gradient(135deg, rgba(94, 58, 50, 0.14) 0%, rgba(138, 107, 82, 0.13) 55%, rgba(250, 243, 230, 0.92) 100%)',
+      'linear-gradient(135deg, rgba(181, 105, 105, 0.16) 0%, rgba(216, 155, 108, 0.13) 55%, rgba(250, 243, 230, 0.92) 100%)',
+      'linear-gradient(135deg, rgba(93, 122, 100, 0.15) 0%, rgba(198, 146, 73, 0.12) 55%, rgba(250, 243, 230, 0.92) 100%)',
+      'linear-gradient(135deg, rgba(107, 83, 110, 0.14) 0%, rgba(184, 116, 86, 0.12) 55%, rgba(250, 243, 230, 0.92) 100%)'
+    ];
+
     const DEFAULT_MEMBERS = [
       { id: 'family', name: '家族共通', emoji: '👨‍👩‍👧', grad: MEMBER_GRADIENTS[0], enabled: true },
-      { id: 'papa', name: 'パパ', emoji: '👨', grad: MEMBER_GRADIENTS[1], enabled: true },
-      { id: 'mama', name: 'ママ', emoji: '👩', grad: MEMBER_GRADIENTS[2], enabled: true },
-      { id: 'kids', name: '子ども', emoji: '👧', grad: MEMBER_GRADIENTS[3], enabled: true }
+      { id: 'papa',   name: 'パパ',     emoji: '👨',       grad: MEMBER_GRADIENTS[1], enabled: true },
+      { id: 'mama',   name: 'ママ',     emoji: '👩',       grad: MEMBER_GRADIENTS[2], enabled: true },
+      { id: 'kids',   name: '子ども',   emoji: '👧',       grad: MEMBER_GRADIENTS[3], enabled: true },
+      { id: 'parents', name: '親',      emoji: '🧑',       grad: MEMBER_GRADIENTS[4], enabled: false }
     ];
 
     const PAYMENT_METHODS = [
       {
         id: 'card',
         name: 'クレジットカード',
-        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>'
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>'
       },
       {
         id: 'qr',
         name: 'QRコード決済',
-        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>'
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>'
       },
       {
         id: 'cash',
         name: '現金',
-        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>'
       },
       {
         id: 'bank',
         name: '口座振替',
-        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>'
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" /></svg>'
       }
     ];
 
     const CATEGORIES = [
-      { id: 'food', name: '自炊・食料品', emoji: '🛒', budget: 70000, annual: false },
-      { id: 'dining', name: '外食・カフェ', emoji: '☕', budget: 25000, annual: false },
-      { id: 'daily', name: '日用品', emoji: '🧴', budget: 15000, annual: false },
-      { id: 'housing', name: '住居・光熱・通信', emoji: '🏠', budget: 165000, annual: false },
-      { id: 'car', name: '交通・車関連', emoji: '🚗', budget: 35000, annual: false },
-      { id: 'leisure', name: '趣味・レジャー', emoji: '⛰️', budget: 30000, annual: false },
-      { id: 'sub', name: 'サブスク', emoji: '🎵', budget: 8000, annual: false },
-      { id: 'kids', name: '子ども関連', emoji: '🧸', budget: 25000, annual: false },
-      { id: 'medical', name: '医療・被服・他', emoji: '🌿', budget: 20000, annual: false },
-      { id: 'annual', name: '特別費', emoji: '💎', budget: 40000, annual: true }
+      { id: 'food',    name: '自炊・食料品',     emoji: '🛒', budget: 83265 },
+      { id: 'dining',  name: '外食・カフェ',     emoji: '🍽️', budget: 54660 },
+      { id: 'daily',   name: '日用品',           emoji: '🧻', budget: 21185 },
+      { id: 'housing', name: '住居・光熱・通信', emoji: '🏠', budget: 158750 },
+      { id: 'car',     name: '車・交通費',       emoji: '🚗', budget: 26270 },
+      { id: 'leisure', name: '趣味・レジャー',   emoji: '🎡', budget: 52965 },
+      { id: 'sub',     name: 'サブスク',         emoji: '📱', budget: 5000 },
+      { id: 'kids',    name: '子ども関連',       emoji: '🧸', budget: 18645 },
+      { id: 'medical', name: '医療・その他',     emoji: '🏥', budget: 5000 },
+      { id: 'annual',  name: '年払い特別費',     emoji: '✨', budget: 40500 }
     ];
 
     const DEFAULT_FIXED_ITEMS = [
-      { id: 'fix_rent', name: '家賃・住宅ローン', amount: 121820, category: 'housing', payment: 'bank', member: 'family' },
-      { id: 'fix_util', name: '電気・ガス・水道', amount: 23030, category: 'housing', payment: 'card', member: 'family' },
-      { id: 'fix_net', name: '通信費', amount: 13900, category: 'housing', payment: 'card', member: 'family' },
-      { id: 'fix_car', name: '車維持・駐車場', amount: 26270, category: 'car', payment: 'bank', member: 'family' },
-      { id: 'fix_sub', name: 'サブスク', amount: 5000, category: 'sub', payment: 'card', member: 'family' }
+      { id: 'fix_rent',  name: '家賃・住宅ローン', amount: 121820, category: 'housing', payment: 'bank', member: 'family' },
+      { id: 'fix_elec',  name: '電気代',           amount: 11000,  category: 'housing', payment: 'card', member: 'family' },
+      { id: 'fix_gas',   name: 'ガス代',           amount: 6530,   category: 'housing', payment: 'card', member: 'family' },
+      { id: 'fix_water', name: '水道代',           amount: 5500,   category: 'housing', payment: 'bank', member: 'family' },
+      { id: 'fix_tel',   name: 'スマホ・ネット',   amount: 13900,  category: 'housing', payment: 'card', member: 'family' },
+      { id: 'fix_sub',   name: 'サブスク合計',     amount: 5000,   category: 'sub',     payment: 'card', member: 'family' }
     ];
 
-    const GAS_CODE_TEMPLATE = `// YAZAKI マネー宣言 - Googleスプレッドシート連携用 Apps Script (get / add / update / delete対応)
+    const GAS_CODE_TEMPLATE = `// YAZAKI マネー宣言 - Googleスプレッドシート連携用 Apps Script (get / add / update / delete / createMonthlySummary対応)
 function doGet(e) {
   const sheet = getOrCreateSheet_();
   const rows = sheet.getDataRange().getValues();
@@ -792,6 +854,10 @@ function doPost(e) {
   const sheet = getOrCreateSheet_();
   const body = JSON.parse(e.postData.contents || '{}');
   const action = body.action || 'add';
+
+  if (action === 'createMonthlySummary') {
+    return createMonthlySummarySheet_(body);
+  }
 
   if (action === 'delete' && body.id) {
     const rows = sheet.getDataRange().getValues();
@@ -821,7 +887,6 @@ function doPost(e) {
         return jsonOk_({ updated: item.id });
       }
     }
-    // If not found on sheet, append it
     sheet.appendRow([
       String(item.id),
       String(item.date || ''),
@@ -858,6 +923,134 @@ function doPost(e) {
   });
 
   return jsonOk_({ syncedCount: incoming.length });
+}
+
+function createMonthlySummarySheet_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const monthStr = String(body.month || '');
+  const parts = monthStr.split('-');
+  const sheetName = parts.length === 2
+    ? (parts[0] + '年' + Number(parts[1]) + '月_まとめ')
+    : '月末まとめ';
+
+  let sheet = ss.getSheetByName(sheetName);
+  if (sheet) {
+    sheet.clear();
+    sheet.getCharts().forEach(function(c) { sheet.removeChart(c); });
+  } else {
+    sheet = ss.insertSheet(sheetName);
+  }
+
+  const income = Number(body.income) || 0;
+  const expenses = Array.isArray(body.expenses) ? body.expenses : [];
+  const catMap = body.categoryLabels || {};
+  const memMap = body.memberLabels || {};
+  const payMap = body.paymentLabels || {};
+
+  let totalExpense = 0;
+  let annualExpense = 0;
+  const byCategory = {};
+  const byMember = {};
+  const byPayment = {};
+
+  expenses.forEach(function(tx) {
+    const amt = Number(tx.amount) || 0;
+    totalExpense += amt;
+    if (tx.type === 'annual' || tx.category === 'annual') annualExpense += amt;
+    const cLabel = catMap[tx.category] || tx.category || 'その他';
+    const mLabel = memMap[tx.member] || tx.member || '家族共通';
+    const pLabel = payMap[tx.payment] || tx.payment || 'クレジットカード';
+    byCategory[cLabel] = (byCategory[cLabel] || 0) + amt;
+    byMember[mLabel] = (byMember[mLabel] || 0) + amt;
+    byPayment[pLabel] = (byPayment[pLabel] || 0) + amt;
+  });
+
+  const regularExpense = totalExpense - annualExpense;
+  const savings = income - totalExpense;
+  const savingsRate = income > 0 ? Math.round((savings / income) * 100) / 100 : 0;
+
+  // Title
+  sheet.getRange('A1').setValue('YAZAKI マネー宣言 - ' + sheetName).setFontSize(14).setFontWeight('bold').setFontColor('#3B2825');
+
+  // 1. Summary Table
+  sheet.getRange('A3:B3').setValues([['収支サマリー', '金額 / 割合']]).setFontWeight('bold').setBackground('#3B2825').setFontColor('#FFFBF4');
+  const summaryRows = [
+    ['手取り月収', income],
+    ['支出合計', totalExpense],
+    ['　うち通常支出', regularExpense],
+    ['　うち年払い特別費', annualExpense],
+    ['今月の残り（貯蓄額）', savings],
+    ['貯蓄率', savingsRate]
+  ];
+  sheet.getRange(4, 1, summaryRows.length, 2).setValues(summaryRows);
+  sheet.getRange('B4:B8').setNumberFormat('¥#,##0');
+  sheet.getRange('B9').setNumberFormat('0.0%');
+
+  // 2. Category Breakdown Table
+  const catStartRow = 11;
+  sheet.getRange(catStartRow, 1, 1, 2).setValues([['費目別支出', '金額']]).setFontWeight('bold').setBackground('#C46B52').setFontColor('#FFFBF4');
+  const catRows = Object.keys(byCategory).map(function(k) { return [k, byCategory[k]]; })
+    .sort(function(a, b) { return b[1] - a[1]; });
+  if (catRows.length > 0) {
+    sheet.getRange(catStartRow + 1, 1, catRows.length, 2).setValues(catRows);
+    sheet.getRange(catStartRow + 1, 2, catRows.length, 1).setNumberFormat('¥#,##0');
+
+    // Embed Pie Chart
+    const chartRange = sheet.getRange(catStartRow, 1, catRows.length + 1, 2);
+    const chart = sheet.newChart()
+      .setChartType(Charts.ChartType.PIE)
+      .addRange(chartRange)
+      .setPosition(3, 4, 0, 0)
+      .setOption('title', sheetName + ' 費目別割合')
+      .setOption('pieHole', 0.4)
+      .setOption('width', 460)
+      .setOption('height', 300)
+      .build();
+    sheet.insertChart(chart);
+  }
+
+  // 3. Member & Payment Breakdown
+  const memStartRow = catStartRow + Math.max(catRows.length, 1) + 3;
+  sheet.getRange(memStartRow, 1, 1, 2).setValues([['メンバー別支出', '金額']]).setFontWeight('bold').setBackground('#5E3A32').setFontColor('#FFFBF4');
+  const memRows = Object.keys(byMember).map(function(k) { return [k, byMember[k]]; });
+  if (memRows.length > 0) {
+    sheet.getRange(memStartRow + 1, 1, memRows.length, 2).setValues(memRows);
+    sheet.getRange(memStartRow + 1, 2, memRows.length, 1).setNumberFormat('¥#,##0');
+  }
+
+  const payStartRow = memStartRow + Math.max(memRows.length, 1) + 2;
+  sheet.getRange(payStartRow, 1, 1, 2).setValues([['支払い方法別', '金額']]).setFontWeight('bold').setBackground('#5D7A64').setFontColor('#FFFBF4');
+  const payRows = Object.keys(byPayment).map(function(k) { return [k, byPayment[k]]; });
+  if (payRows.length > 0) {
+    sheet.getRange(payStartRow + 1, 1, payRows.length, 2).setValues(payRows);
+    sheet.getRange(payStartRow + 1, 2, payRows.length, 1).setNumberFormat('¥#,##0');
+  }
+
+  // 4. Transaction Details List
+  const txStartRow = payStartRow + Math.max(payRows.length, 1) + 3;
+  sheet.getRange(txStartRow, 1, 1, 6)
+    .setValues([['日付', '誰の支出', '支払い方法', '費目', '金額', '店名・メモ']])
+    .setFontWeight('bold')
+    .setBackground('#3B2825')
+    .setFontColor('#FFFBF4');
+
+  const txRows = expenses.map(function(tx) {
+    return [
+      String(tx.date || ''),
+      memMap[tx.member] || tx.member || '',
+      payMap[tx.payment] || tx.payment || '',
+      catMap[tx.category] || tx.category || '',
+      Number(tx.amount) || 0,
+      String(tx.memo || '')
+    ];
+  });
+  if (txRows.length > 0) {
+    sheet.getRange(txStartRow + 1, 1, txRows.length, 6).setValues(txRows);
+    sheet.getRange(txStartRow + 1, 5, txRows.length, 1).setNumberFormat('¥#,##0');
+  }
+
+  sheet.autoResizeColumns(1, 6);
+  return jsonOk_({ sheetName: sheetName, count: expenses.length });
 }
 
 function formatDateCell_(val) {
@@ -1115,105 +1308,106 @@ function jsonOk_(obj) {
       });
     }
 
-    // --- Member Emoji Picker ---
     function openEmojiPicker(memberId) {
-      const member = getMemberById(memberId);
-      if (!member) return;
-      state.editingEmojiMemberId = member.id;
-
-      document.getElementById('emoji-picker-title').textContent = `${member.name} のアイコン`;
-      document.getElementById('emoji-picker-preview').textContent = member.emoji;
+      const m = getMemberById(memberId);
+      if (!m) return;
+      state.editingEmojiMemberId = m.id;
+      document.getElementById('emoji-picker-preview').textContent = m.emoji;
+      document.getElementById('emoji-picker-title').textContent = `${m.name}のアイコンを選択`;
       document.getElementById('emoji-custom-input').value = '';
-
-      document.getElementById('emoji-preset-grid').innerHTML = CURATED_MEMBER_EMOJIS.map(em => {
-        const active = member.emoji === em;
-        return `
-          <button
-            type="button"
-            data-choose-emoji="${em}"
-            class="h-11 rounded-xl border ${active ? 'border-[#C46B52] bg-[#C46B52]/16' : 'border-[#DFD0BA] bg-[#F1E5D2] hover:bg-[#E5D5BC]'} text-xl flex items-center justify-center active:scale-95 transition"
-          >
-            ${em}
-          </button>
-        `;
-      }).join('');
-
+      document.getElementById('emoji-preset-grid').innerHTML = CURATED_MEMBER_EMOJIS.map(em => `
+        <button
+          type="button"
+          data-choose-emoji="${em}"
+          class="h-11 rounded-xl border ${m.emoji === em ? 'border-[#C46B52] bg-[#C46B52]/16' : 'border-[#D5C1A5] bg-[#F1E5D2] hover:bg-[#E5D5BC]'} text-xl flex items-center justify-center active:scale-95 transition"
+        >
+          ${em}
+        </button>
+      `).join('');
       document.getElementById('emoji-picker-modal').classList.remove('hidden');
     }
 
     function closeEmojiPicker() {
-      document.getElementById('emoji-picker-modal').classList.add('hidden');
       state.editingEmojiMemberId = null;
+      document.getElementById('emoji-picker-modal').classList.add('hidden');
     }
 
-    function applyMemberEmoji(newEmoji) {
-      const clean = String(newEmoji || '').trim();
-      if (!clean || !state.editingEmojiMemberId) return;
-      const member = state.members.find(m => m.id === state.editingEmojiMemberId);
-      if (member) {
-        member.emoji = clean;
+    function applyMemberEmoji(emoji) {
+      const clean = String(emoji || '').trim();
+      if (!clean || !state.editingEmojiMemberId) {
+        closeEmojiPicker();
+        return;
+      }
+      const m = state.members.find(item => item.id === state.editingEmojiMemberId);
+      if (m) {
+        m.emoji = clean;
         persistAppState();
         renderAll();
-        showToast(`${member.name} のアイコンを変更しました`);
+        showToast(`${m.name}のアイコンを変更しました`);
       }
       closeEmojiPicker();
     }
 
-    // --- Transaction Edit Modal ---
     function openEditTxModal(txId) {
-      const tx = state.transactions.find(t => t.id === txId);
+      const tx = state.transactions.find(t => String(t.id) === String(txId));
       if (!tx) return;
       state.editingTxId = tx.id;
 
       document.getElementById('edit-tx-date').value = normalizeDateISO(tx.date);
       document.getElementById('edit-tx-amount').value = formatNumberWithCommas(tx.amount);
       document.getElementById('edit-tx-memo').value = tx.memo || '';
-      document.getElementById('edit-tx-type').value = tx.type === 'annual' ? 'annual' : 'regular';
 
-      document.getElementById('edit-tx-member').innerHTML = state.members.map(m =>
+      const memSel = document.getElementById('edit-tx-member');
+      memSel.innerHTML = state.members.map(m =>
         `<option value="${m.id}" ${m.id === tx.member ? 'selected' : ''}>${m.emoji} ${escapeHtml(m.name)}</option>`
       ).join('');
 
-      document.getElementById('edit-tx-payment').innerHTML = PAYMENT_METHODS.map(p =>
+      const paySel = document.getElementById('edit-tx-payment');
+      paySel.innerHTML = PAYMENT_METHODS.map(p =>
         `<option value="${p.id}" ${p.id === tx.payment ? 'selected' : ''}>${p.name}</option>`
       ).join('');
 
-      document.getElementById('edit-tx-category').innerHTML = state.categories.map(c =>
+      const catSel = document.getElementById('edit-tx-category');
+      catSel.innerHTML = state.categories.map(c =>
         `<option value="${c.id}" ${c.id === tx.category ? 'selected' : ''}>${c.emoji} ${escapeHtml(c.name)}</option>`
       ).join('');
 
+      document.getElementById('edit-tx-type').value = tx.type === 'annual' ? 'annual' : 'regular';
       document.getElementById('edit-tx-modal').classList.remove('hidden');
     }
 
     function closeEditTxModal() {
-      document.getElementById('edit-tx-modal').classList.add('hidden');
       state.editingTxId = null;
+      document.getElementById('edit-tx-modal').classList.add('hidden');
     }
 
     async function saveEditedTransaction() {
       if (!state.editingTxId) return;
-      const idx = state.transactions.findIndex(t => t.id === state.editingTxId);
-      if (idx === -1) return;
+      const idx = state.transactions.findIndex(t => String(t.id) === String(state.editingTxId));
+      if (idx === -1) {
+        closeEditTxModal();
+        return;
+      }
 
-      const amountNum = Number(sanitizeDigits(document.getElementById('edit-tx-amount').value)) || 0;
-      if (amountNum <= 0) {
+      const amt = Number(sanitizeDigits(document.getElementById('edit-tx-amount').value)) || 0;
+      if (amt <= 0) {
         showToast('金額を1円以上で入力してください');
         return;
       }
 
+      const catId = document.getElementById('edit-tx-category').value;
       const updated = {
         ...state.transactions[idx],
         date: normalizeDateISO(document.getElementById('edit-tx-date').value),
-        amount: amountNum,
-        member: document.getElementById('edit-tx-member').value || 'family',
-        payment: document.getElementById('edit-tx-payment').value || 'card',
-        category: document.getElementById('edit-tx-category').value || 'food',
-        type: document.getElementById('edit-tx-type').value === 'annual' ? 'annual' : 'regular',
+        amount: Math.round(amt),
+        member: document.getElementById('edit-tx-member').value,
+        payment: document.getElementById('edit-tx-payment').value,
+        category: catId,
+        type: document.getElementById('edit-tx-type').value === 'annual' || catId === 'annual' ? 'annual' : 'regular',
         memo: (document.getElementById('edit-tx-memo').value || '').trim()
       };
 
       state.transactions[idx] = updated;
-      state.selectedMonth = updated.date.slice(0, 7);
       persistAppState();
       closeEditTxModal();
       renderAll();
@@ -1232,15 +1426,21 @@ function jsonOk_(obj) {
       }
     }
 
+    function generateUniqueExpenseId() {
+      return `exp_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
     // =========================================================================
     // 4. TRANSACTION & GOOGLE SHEETS SAFE MERGE ENGINE
     // =========================================================================
     function addRecords(newList, shouldSync = true) {
-      const normalized = newList.map((item, idx) => {
+      const normalized = newList.map((item) => {
         const normDate = normalizeDateISO(item.date);
         const catId = state.categories.some(c => c.id === item.category) ? item.category : 'food';
         return {
-          id: item.id || `tx_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          id: item.id && !state.transactions.some(t => String(t.id) === String(item.id))
+            ? String(item.id)
+            : generateUniqueExpenseId(),
           date: normDate,
           member: item.member || 'family',
           payment: item.payment || 'card',
@@ -1253,17 +1453,133 @@ function jsonOk_(obj) {
 
       if (!normalized.length) return [];
 
-      state.transactions = [...normalized, ...state.transactions];
+      // Always append to existing records without overwriting
+      const existing = Array.isArray(state.transactions) ? state.transactions : [];
+      state.transactions = [...normalized, ...existing];
       // Ensure selectedMonth matches the newly added record's month so it's immediately visible in 月末まとめ
       state.selectedMonth = normalized[0].date.slice(0, 7);
       persistAppState();
       renderHeaderMonth();
       if (state.activeTab === 'summary') renderSummary();
+      if (state.activeTab === 'settings') updateArchiveTargetCount();
 
       if (shouldSync && state.gasUrl) {
         syncWithGoogleSheets(normalized, false);
       }
       return normalized;
+    }
+
+    async function createMonthlySummaryInSheets() {
+      const url = (state.gasUrl || '').trim();
+      const box = document.getElementById('gas-summary-status-box');
+      if (box) box.classList.remove('hidden');
+
+      if (!url) {
+        if (box) {
+          box.className = 'p-3 rounded-xl bg-[#C46B52]/12 border border-[#C46B52]/30 text-[#8A2B1D] text-xs font-bold leading-relaxed';
+          box.textContent = '先に「設定・連携」タブでGoogleスプレッドシートの連携URLを設定してください。';
+        }
+        showToast('設定・連携タブでGAS URLを設定してください');
+        return;
+      }
+
+      const ym = state.selectedMonth;
+      const monthExpenses = state.transactions
+        .filter(t => normalizeDateISO(t.date).slice(0, 7) === ym)
+        .sort((a, b) => normalizeDateISO(a.date).localeCompare(normalizeDateISO(b.date)));
+
+      const categoryLabels = {};
+      state.categories.forEach(c => { categoryLabels[c.id] = c.name; });
+      const memberLabels = {};
+      state.members.forEach(m => { memberLabels[m.id] = m.name; });
+      const paymentLabels = {};
+      PAYMENT_METHODS.forEach(p => { paymentLabels[p.id] = p.name; });
+
+      const btn = document.getElementById('btn-create-gas-summary');
+      if (btn) btn.disabled = true;
+      if (box) {
+        box.className = 'p-3 rounded-xl bg-[#F1E5D2] border border-[#D5C1A5] text-[#544336] text-xs font-bold leading-relaxed';
+        box.textContent = `${formatMonthJapanese(ym)}のまとめシート（表・円グラフ）を作成中...`;
+      }
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'createMonthlySummary',
+            month: ym,
+            income: Number(state.monthlyIncome) || 0,
+            expenses: monthExpenses,
+            categoryLabels,
+            memberLabels,
+            paymentLabels
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          if (box) {
+            box.className = 'p-3 rounded-xl bg-[#5D7A64]/15 border border-[#5D7A64]/35 text-[#2F4D3A] text-xs font-bold leading-relaxed';
+            box.textContent = `スプレッドシートに「${data.sheetName || formatMonthJapanese(ym) + '_まとめ'}」を作成しました（明細 ${data.count ?? monthExpenses.length}件）。`;
+          }
+          showToast('スプレッドシートに月末まとめを作成しました');
+        } else {
+          throw new Error((data && data.error) || '作成に失敗しました');
+        }
+      } catch (err) {
+        if (box) {
+          box.className = 'p-3 rounded-xl bg-[#C46B52]/12 border border-[#C46B52]/30 text-[#8A2B1D] text-xs font-bold leading-relaxed';
+          box.textContent = `作成エラー: ${err.message}（設定・連携タブから最新のCode.gsを反映してください）`;
+        }
+        showToast('まとめシートの作成に失敗しました');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function getArchiveCutoffISO(monthsAgo) {
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth() - Number(monthsAgo || 6), now.getDate());
+      const y = cutoff.getFullYear();
+      const m = String(cutoff.getMonth() + 1).padStart(2, '0');
+      const d = String(cutoff.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function updateArchiveTargetCount() {
+      const sel = document.getElementById('archive-period-select');
+      const badge = document.getElementById('archive-target-count');
+      if (!sel || !badge) return;
+      const cutoff = getArchiveCutoffISO(sel.value);
+      const count = state.transactions.filter(t => normalizeDateISO(t.date) < cutoff).length;
+      badge.textContent = `対象データ：${count}件`;
+    }
+
+    async function runLocalArchiveCleanup() {
+      const sel = document.getElementById('archive-period-select');
+      if (!sel) return;
+      const months = Number(sel.value) || 6;
+      const label = sel.options[sel.selectedIndex].textContent;
+      const cutoff = getArchiveCutoffISO(months);
+      const targets = state.transactions.filter(t => normalizeDateISO(t.date) < cutoff);
+
+      if (!targets.length) {
+        showToast(`${label}の対象データはありません`);
+        return;
+      }
+
+      const ok = await showConfirmDialog(
+        '古いデータの端末整理',
+        `${label}（${cutoff}より前）の明細 ${targets.length}件をこのスマホから削除します。スプレッドシート側のデータは残ります。よろしいですか？`
+      );
+      if (!ok) return;
+
+      state.transactions = state.transactions.filter(t => normalizeDateISO(t.date) >= cutoff);
+      persistAppState();
+      renderAll();
+      updateArchiveTargetCount();
+      showToast(`${targets.length}件の古いデータを整理しました`);
     }
 
     async function deleteTransaction(txId) {
@@ -1424,15 +1740,18 @@ function jsonOk_(obj) {
       const container = document.getElementById('wizard-member-stack');
       if (!container) return;
       const enabledMembers = state.members.filter(m => m.enabled);
-      container.innerHTML = enabledMembers.map(m => `
+      container.innerHTML = enabledMembers.map((m, idx) => {
+        const surface = MEMBER_BUTTON_SURFACES[idx % MEMBER_BUTTON_SURFACES.length];
+        return `
         <div
           data-pick-member="${m.id}"
           role="button"
           tabindex="0"
-          class="cursor-pointer w-full max-w-full min-w-0 p-3.5 rounded-2xl border border-[#DFD0BA] hover:border-[#C46B52] active:border-[#C46B52] bg-[#FAF3E6]/95 hover:bg-[#F3E7D5] active:scale-[0.99] flex items-center justify-between gap-2.5 text-left shadow-xs transition group"
+          style="background: ${surface};"
+          class="member-choice-btn cursor-pointer w-full max-w-full min-w-0 p-3.5 rounded-2xl flex items-center justify-between gap-2.5 text-left group"
         >
           <div class="flex items-center gap-3.5 min-w-0 flex-1">
-            <div style="background: ${m.grad};" class="w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-[28px] leading-none shrink-0 border border-[#FFF6E8]/35 shadow-sm text-[#FFFBF4]">
+            <div style="background: ${m.grad};" class="w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-[28px] leading-none shrink-0 border border-[#FFF6E8]/40 shadow-sm text-[#FFFBF4]">
               ${m.emoji}
             </div>
             <p class="text-base font-extrabold text-[#2C221A] leading-tight truncate">${escapeHtml(m.name)}</p>
@@ -1441,19 +1760,20 @@ function jsonOk_(obj) {
             <button
               type="button"
               data-edit-member-emoji="${m.id}"
-              class="w-8 h-8 rounded-xl bg-[#F1E5D2] hover:bg-[#E5D5BC] border border-[#D5C1A5] text-[#786655] hover:text-[#2C221A] flex items-center justify-center active:scale-95 transition"
+              class="w-8 h-8 rounded-xl bg-[#FAF3E6]/85 hover:bg-[#EFE2CE] border border-[#D5C1A5] text-[#786655] hover:text-[#2C221A] flex items-center justify-center active:scale-95 transition"
               aria-label="${escapeHtml(m.name)}のアイコンを変更"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
               </svg>
             </button>
-            <span class="w-8 h-8 rounded-xl bg-[#EFE2CE] group-hover:bg-[#C46B52] text-[#A8543E] group-hover:text-[#FFFBF4] flex items-center justify-center text-sm font-bold transition">
+            <span class="w-8 h-8 rounded-xl bg-[#3B2825]/10 group-hover:bg-[#C46B52] text-[#7A4636] group-hover:text-[#FFFBF4] flex items-center justify-center text-sm font-bold transition">
               →
             </span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderWizardPaymentGrid() {
@@ -1594,9 +1914,30 @@ function jsonOk_(obj) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          const result = String(reader.result || '');
-          const base64 = result.split(',')[1] || '';
-          resolve({ mimeType: file.type || 'image/jpeg', data: base64 });
+          const dataUrl = String(reader.result || '');
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX_DIM = 2048;
+              let { width, height } = img;
+              if (width > MAX_DIM || height > MAX_DIM) {
+                const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const resized = canvas.toDataURL('image/jpeg', 0.85);
+              resolve({ mimeType: 'image/jpeg', data: resized.split(',')[1] || '' });
+            } catch (e) {
+              resolve({ mimeType: file.type || 'image/jpeg', data: dataUrl.split(',')[1] || '' });
+            }
+          };
+          img.onerror = () => resolve({ mimeType: file.type || 'image/jpeg', data: dataUrl.split(',')[1] || '' });
+          img.src = dataUrl;
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
@@ -1713,7 +2054,14 @@ function jsonOk_(obj) {
       try {
         const catIds = state.categories.map(c => `${c.id}(${c.name})`).join(', ');
         const prompt = `あなたは日本の家計簿アシスタントです。添付されたレシート写真またはPayPay・楽天ペイ・カード明細スクリーンショットから支出明細をすべて抽出してください。
-特に、レシートのロゴ・ヘッダー・決済履歴から「お店の名前・加盟店名（storeName）」が読み取れる場合は必ず正確に抽出してください。
+
+【重要：1枚の写真に複数枚のレシートが写っている場合】
+・机の上などに2枚〜6枚のレシートが並べて撮影されている可能性があります。
+・紙の境界、店名ロゴ、日付、合計金額ごとに「1枚のレシート＝1件の独立した支出」として必ず区別・分離してください。
+・絶対に複数枚のレシート金額を合算しないでください。4枚写っていれば4件のオブジェクトを配列で返してください。
+・決済履歴のスクリーンショットに複数行の履歴がある場合も、1行＝1件としてすべて分離抽出してください。
+・各レシートから「お店の名前・加盟店名（storeName）」が読み取れる場合は必ず正確に抽出してください。
+
 必ず以下のJSON配列のみを出力してください（マークダウンや説明文は一切不要）。
 [{"date":"YYYY-MM-DD","amount":1200,"storeName":"イオン","memo":"食料品","category":"food","payment":"qr","type":"regular"}]
 カテゴリID候補: ${catIds}
@@ -2011,6 +2359,8 @@ payment候補: card, qr, cash, bank
         gasPill.textContent = '未連携';
         gasPill.className = 'px-2.5 py-1 rounded-full bg-[#EBE0CE] text-[#786655] text-[10px] font-bold shrink-0';
       }
+
+      updateArchiveTargetCount();
     }
 
     function renderHeaderMonth() {
@@ -2295,13 +2645,19 @@ payment候補: card, qr, cash, bank
         state.scannedItems = [];
         selectedScanFiles = [];
         document.getElementById('scan-preview-strip').classList.add('hidden');
+        document.getElementById('scan-preview-strip').innerHTML = '';
         document.getElementById('btn-run-ai-scan').disabled = true;
         renderScanResults();
         showToast(`${added.length}件を家計簿に登録しました`);
       });
 
-      // Summary Search
+      // Summary Search & GAS Monthly Report
       document.getElementById('dash-search-input').addEventListener('input', renderSummary);
+      document.getElementById('btn-create-gas-summary').addEventListener('click', createMonthlySummaryInSheets);
+
+      // Local Data Archiving
+      document.getElementById('archive-period-select').addEventListener('change', updateArchiveTargetCount);
+      document.getElementById('btn-run-archive').addEventListener('click', runLocalArchiveCleanup);
 
       // Emoji Picker Modal
       document.getElementById('emoji-picker-close').addEventListener('click', closeEmojiPicker);
