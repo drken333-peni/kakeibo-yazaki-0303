@@ -326,7 +326,7 @@
         <!-- Monthly Fixed Costs One-Tap Batch Card -->
         <div class="glass-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-[#2C221A]">毎月の固定費一括登録</h2>
+            <h2 class="text-sm font-extrabold text-[#2C221A]">毎月の固定費</h2>
             <input id="fixed-batch-date" type="date" class="warm-field rounded-xl px-2.5 py-1 text-xs font-bold w-auto shrink-0" />
           </div>
 
@@ -339,7 +339,7 @@
 
           <div class="grid grid-cols-1 gap-2 pt-0.5">
             <button id="btn-batch-register-fixed" type="button" class="btn-primary-warm w-full py-3 rounded-2xl text-xs font-extrabold tabular-nums">
-              一括登録（¥0）
+              登録
             </button>
             <button id="btn-save-fixed-working-only" type="button" class="w-full py-2.5 rounded-xl bg-[#F1E5D2] hover:bg-[#E5D5BC] border border-[#D5C1A5] text-xs font-bold text-[#2C221A] transition">
               金額だけ標準額に保存
@@ -353,10 +353,7 @@
       <!-- ==================================================== -->
       <section id="tab-scan" class="hidden space-y-4">
         <div class="glass-card p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-extrabold text-[#2C221A]">AIカメラ・スクショ解析</h2>
-            <select id="scan-default-member" class="warm-field rounded-xl px-2.5 py-1.5 text-xs font-bold w-auto shrink-0"></select>
-          </div>
+          <h2 class="text-base font-extrabold text-[#2C221A]">AIカメラ・スクショ解析</h2>
 
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer p-4 rounded-2xl bg-[#F1E5D2] hover:bg-[#E5D5BC] border border-[#D5C1A5] flex flex-col items-center justify-center gap-2 text-center active:scale-[0.98] transition">
@@ -380,10 +377,16 @@
           <div id="scan-preview-strip" class="hidden flex gap-2 overflow-x-auto pb-1"></div>
 
           <button id="btn-run-ai-scan" type="button" class="btn-primary-warm w-full py-3.5 rounded-2xl text-sm font-extrabold disabled:opacity-50" disabled>
-            AIで自動読み取りする
+            AI解析
           </button>
 
           <div id="scan-status-box" class="hidden p-3 rounded-xl bg-[#F1E5D2] border border-[#D5C1A5] text-xs font-bold text-[#544336]"></div>
+
+          <!-- Vertical Member Selector (Same Style as STEP 1) -->
+          <div class="pt-1 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-[#2C221A]">誰の支出？</h3>
+            <div id="scan-member-stack" class="space-y-2"></div>
+          </div>
         </div>
 
         <!-- Scanned Items Review Card -->
@@ -636,7 +639,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
-          <span class="text-[10px] font-extrabold leading-none">月末まとめ</span>
+          <span class="text-[10px] font-extrabold leading-none">まとめ</span>
         </button>
 
         <button type="button" data-tab="settings" class="nav-btn rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
@@ -743,6 +746,20 @@
     </div>
   </div>
 
+  <!-- Breakdown Detail Popup Modal (Member / Payment Method) -->
+  <div id="breakdown-detail-modal" class="fixed inset-0 z-50 hidden bg-[#2C221A]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-card max-w-[390px] max-h-[82dvh] flex flex-col overflow-hidden">
+      <div class="p-4 pb-3 border-b border-[#E3D4BE] flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="breakdown-detail-title" class="text-sm font-extrabold text-[#2C221A] truncate">内訳詳細</h3>
+          <p id="breakdown-detail-sub" class="text-xs font-extrabold text-[#A8543E] tabular-nums mt-0.5">0件 ・ 合計 ¥0</p>
+        </div>
+        <button id="breakdown-detail-close" type="button" class="w-8 h-8 rounded-xl bg-[#F1E5D2] border border-[#D5C1A5] text-xs font-bold text-[#544336] flex items-center justify-center shrink-0" aria-label="閉じる">✕</button>
+      </div>
+      <div id="breakdown-detail-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONSTANTS & DEFAULT STATE
@@ -755,6 +772,13 @@
       '🐶', '🐱', '🐻', '🦊', '🦁',
       '☕', '📷', '🚗', '🌿', '🏠',
       '⭐', '💎', '🍳', '🎵', '⛰️'
+    ];
+
+    const CURATED_FIXED_EMOJIS = [
+      '🏠', '💡', '🔥', '💧', '📱',
+      '📶', '📺', '🚗', '🛡️', '🎓',
+      '🏥', '💳', '🏦', '🎵', '🏋️',
+      '🐶', '👶', '🧾', '📦', '✨'
     ];
 
     const MEMBER_GRADIENTS = [
@@ -1169,7 +1193,8 @@ function jsonOk_(obj) {
       geminiApiKey: '',
       gasUrl: '',
       scannedItems: [],
-      editingEmojiMemberId: null,
+      scanMember: 'family',
+      editingEmojiTarget: null,
       editingTxId: null,
       wizard: {
         step: 1,
@@ -1275,6 +1300,11 @@ function jsonOk_(obj) {
       return state.categories.find(c => c.id === id) || state.categories[0];
     }
 
+    function getFixedItemEmoji(item) {
+      if (item && item.emoji) return item.emoji;
+      return getCategoryById(item ? item.category : 'housing').emoji;
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toast-banner');
@@ -1308,18 +1338,33 @@ function jsonOk_(obj) {
       });
     }
 
-    function openEmojiPicker(memberId) {
-      const m = getMemberById(memberId);
-      if (!m) return;
-      state.editingEmojiMemberId = m.id;
-      document.getElementById('emoji-picker-preview').textContent = m.emoji;
-      document.getElementById('emoji-picker-title').textContent = `${m.name}のアイコンを選択`;
+    function openEmojiPicker(targetId, targetType = 'member') {
+      let currentEmoji = '';
+      let targetName = '';
+      let presets = CURATED_MEMBER_EMOJIS;
+
+      if (targetType === 'fixed') {
+        const f = state.fixedItems.find(item => item.id === targetId);
+        if (!f) return;
+        currentEmoji = getFixedItemEmoji(f);
+        targetName = f.name;
+        presets = CURATED_FIXED_EMOJIS;
+      } else {
+        const m = getMemberById(targetId);
+        if (!m) return;
+        currentEmoji = m.emoji;
+        targetName = m.name;
+      }
+
+      state.editingEmojiTarget = { type: targetType, id: targetId };
+      document.getElementById('emoji-picker-preview').textContent = currentEmoji;
+      document.getElementById('emoji-picker-title').textContent = `${targetName}のアイコンを選択`;
       document.getElementById('emoji-custom-input').value = '';
-      document.getElementById('emoji-preset-grid').innerHTML = CURATED_MEMBER_EMOJIS.map(em => `
+      document.getElementById('emoji-preset-grid').innerHTML = presets.map(em => `
         <button
           type="button"
           data-choose-emoji="${em}"
-          class="h-11 rounded-xl border ${m.emoji === em ? 'border-[#C46B52] bg-[#C46B52]/16' : 'border-[#D5C1A5] bg-[#F1E5D2] hover:bg-[#E5D5BC]'} text-xl flex items-center justify-center active:scale-95 transition"
+          class="h-11 rounded-xl border ${currentEmoji === em ? 'border-[#C46B52] bg-[#C46B52]/16' : 'border-[#D5C1A5] bg-[#F1E5D2] hover:bg-[#E5D5BC]'} text-xl flex items-center justify-center active:scale-95 transition"
         >
           ${em}
         </button>
@@ -1328,24 +1373,79 @@ function jsonOk_(obj) {
     }
 
     function closeEmojiPicker() {
-      state.editingEmojiMemberId = null;
+      state.editingEmojiTarget = null;
       document.getElementById('emoji-picker-modal').classList.add('hidden');
     }
 
-    function applyMemberEmoji(emoji) {
+    function applySelectedEmoji(emoji) {
       const clean = String(emoji || '').trim();
-      if (!clean || !state.editingEmojiMemberId) {
+      if (!clean || !state.editingEmojiTarget) {
         closeEmojiPicker();
         return;
       }
-      const m = state.members.find(item => item.id === state.editingEmojiMemberId);
-      if (m) {
-        m.emoji = clean;
-        persistAppState();
-        renderAll();
-        showToast(`${m.name}のアイコンを変更しました`);
+      const { type, id } = state.editingEmojiTarget;
+      if (type === 'fixed') {
+        const f = state.fixedItems.find(item => item.id === id);
+        if (f) {
+          f.emoji = clean;
+          persistAppState();
+          renderAll();
+          showToast(`${f.name}のアイコンを変更しました`);
+        }
+      } else {
+        const m = state.members.find(item => item.id === id);
+        if (m) {
+          m.emoji = clean;
+          persistAppState();
+          renderAll();
+          showToast(`${m.name}のアイコンを変更しました`);
+        }
       }
       closeEmojiPicker();
+    }
+
+    function openBreakdownDetailModal(title, items) {
+      const sorted = [...items].sort((a, b) => {
+        const cmp = normalizeDateISO(b.date).localeCompare(normalizeDateISO(a.date));
+        return cmp !== 0 ? cmp : String(b.id).localeCompare(String(a.id));
+      });
+      const total = sorted.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      document.getElementById('breakdown-detail-title').textContent = title;
+      document.getElementById('breakdown-detail-sub').textContent = `${sorted.length}件 ・ 合計 ${formatYen(total)}`;
+
+      const listEl = document.getElementById('breakdown-detail-list');
+      if (!sorted.length) {
+        listEl.innerHTML = `<p class="text-xs font-bold text-[#786655] text-center py-6">この月の該当明細はありません</p>`;
+      } else {
+        listEl.innerHTML = sorted.map(tx => {
+          const m = getMemberById(tx.member);
+          const c = getCategoryById(tx.category);
+          const p = getPaymentById(tx.payment);
+          return `
+            <div class="p-3 rounded-2xl bg-[#F1E5D2] border border-[#D5C1A5] flex items-start justify-between gap-2 min-w-0">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <div class="px-2 py-1 rounded-xl bg-[#FAF3E6] border border-[#DFD0BA] text-[11px] font-extrabold text-[#544336] tabular-nums shrink-0">
+                  ${formatMonthDay(tx.date)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-extrabold text-[#2C221A] truncate">${escapeHtml(tx.memo || c.name)}</p>
+                  <p class="text-[10px] font-bold text-[#786655] truncate mt-0.5">
+                    ${m.emoji} ${escapeHtml(m.name)} ・ ${c.emoji} ${escapeHtml(c.name)} ・ ${p.name}
+                  </p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-[#2C221A] tabular-nums shrink-0">${formatYen(tx.amount)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('breakdown-detail-modal').classList.remove('hidden');
+    }
+
+    function closeBreakdownDetailModal() {
+      document.getElementById('breakdown-detail-modal').classList.add('hidden');
     }
 
     function openEditTxModal(txId) {
@@ -1860,13 +1960,8 @@ function jsonOk_(obj) {
     // 6. FIXED COSTS CARD (NO RE-RENDER ON INPUT)
     // =========================================================================
     function updateFixedBatchTotalDisplay() {
-      let total = 0;
-      state.fixedItems.forEach(item => {
-        const v = Number(sanitizeDigits(state.fixedWorkingAmounts[item.id])) || 0;
-        total += v;
-      });
       const btn = document.getElementById('btn-batch-register-fixed');
-      if (btn) btn.textContent = `一括登録（${formatYen(total)}）`;
+      if (btn) btn.textContent = '登録';
     }
 
     function renderFixedCostsWorkingList() {
@@ -1875,12 +1970,19 @@ function jsonOk_(obj) {
       if (!container) return;
 
       container.innerHTML = state.fixedItems.map(item => {
-        const cat = getCategoryById(item.category);
+        const iconEmoji = getFixedItemEmoji(item);
         const val = state.fixedWorkingAmounts[item.id] !== undefined ? state.fixedWorkingAmounts[item.id] : item.amount;
         return `
           <div class="p-2.5 rounded-2xl bg-[#F1E5D2] border border-[#D5C1A5] flex items-center justify-between gap-2 min-w-0">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="text-base shrink-0">${cat.emoji}</span>
+              <button
+                type="button"
+                data-edit-fixed-emoji="${item.id}"
+                class="w-8 h-8 rounded-xl bg-[#FAF3E6] hover:bg-[#EFE2CE] border border-[#D5C1A5] flex items-center justify-center text-base shrink-0 active:scale-95 transition"
+                aria-label="${escapeHtml(item.name)}のアイコンを変更"
+              >
+                ${iconEmoji}
+              </button>
               <span class="text-xs font-extrabold text-[#2C221A] truncate">${escapeHtml(item.name)}</span>
             </div>
             <div class="flex items-center gap-1 bg-[#FAF3E6] border border-[#D4BF9F] rounded-xl px-2.5 py-1.5 shrink-0">
@@ -1904,10 +2006,35 @@ function jsonOk_(obj) {
     // 7. GEMINI AI RECEIPT / SCREENSHOT PARSER (AUTO STORE NAME -> MEMO)
     // =========================================================================
     function renderScanMemberOptions() {
-      const sel = document.getElementById('scan-default-member');
-      if (!sel) return;
+      const container = document.getElementById('scan-member-stack');
+      if (!container) return;
       const enabled = state.members.filter(m => m.enabled);
-      sel.innerHTML = enabled.map(m => `<option value="${m.id}">${m.emoji} ${escapeHtml(m.name)}</option>`).join('');
+      if (!enabled.some(m => m.id === state.scanMember)) {
+        state.scanMember = enabled[0] ? enabled[0].id : 'family';
+      }
+
+      container.innerHTML = enabled.map((m, idx) => {
+        const surface = MEMBER_BUTTON_SURFACES[idx % MEMBER_BUTTON_SURFACES.length];
+        const isSelected = state.scanMember === m.id;
+        return `
+          <button
+            type="button"
+            data-pick-scan-member="${m.id}"
+            style="background: ${surface};"
+            class="member-choice-btn w-full max-w-full min-w-0 p-3 rounded-2xl flex items-center justify-between gap-2.5 text-left ${isSelected ? 'ring-2 ring-[#C46B52] border-[#C46B52]' : ''}"
+          >
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div style="background: ${m.grad};" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl leading-none shrink-0 border border-[#FFF6E8]/40 shadow-sm text-[#FFFBF4]">
+                ${m.emoji}
+              </div>
+              <p class="text-sm font-extrabold text-[#2C221A] leading-tight truncate">${escapeHtml(m.name)}</p>
+            </div>
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 transition ${isSelected ? 'bg-[#C46B52] text-[#FFFBF4]' : 'bg-[#3B2825]/10 text-transparent'}">
+              ✓
+            </span>
+          </button>
+        `;
+      }).join('');
     }
 
     function fileToBase64(file) {
@@ -2078,7 +2205,7 @@ payment候補: card, qr, cash, bank
         if (!result.ok) {
           statusBox.textContent = `解析エラー: ${result.error}`;
           btn.disabled = false;
-          btn.textContent = 'AIで自動読み取りする';
+          btn.textContent = 'AI解析';
           return;
         }
 
@@ -2086,7 +2213,7 @@ payment候補: card, qr, cash, bank
         const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
 
-        const defaultMember = document.getElementById('scan-default-member').value || 'family';
+        const defaultMember = state.scanMember || 'family';
         state.scannedItems = (Array.isArray(parsed) ? parsed : []).map(item => {
           const storeName = String(item.storeName || '').trim();
           const rawMemo = String(item.memo || '').trim();
@@ -2116,7 +2243,7 @@ payment候補: card, qr, cash, bank
         statusBox.textContent = `読み取り形式の解析に失敗しました: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'AIで自動読み取りする';
+        btn.textContent = 'AI解析';
       }
     }
 
@@ -2192,46 +2319,61 @@ payment候補: card, qr, cash, bank
         const pct = c.budget > 0 ? Math.min(100, Math.round((spent / c.budget) * 100)) : 0;
         const over = spent > c.budget;
         return `
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs">
               <span class="font-extrabold text-[#2C221A] truncate">${c.emoji} ${escapeHtml(c.name)}</span>
-              <span class="font-extrabold tabular-nums shrink-0 ${over ? 'text-[#A8543E]' : 'text-[#2C221A]'}">
-                ${formatYen(spent)} <span class="text-[10px] font-bold text-[#786655]">/ ${formatYen(c.budget)}</span>
+              <span class="tabular-nums shrink-0">
+                <strong class="${over ? 'text-[#A8543E]' : 'text-[#2C221A]'} font-extrabold">${formatYen(spent)}</strong>
+                <span class="text-[#786655] font-semibold"> / ${formatYen(c.budget)}</span>
               </span>
             </div>
-            <div class="h-2 w-full rounded-full bg-[#E6D6BE] overflow-hidden">
-              <div style="width: ${pct}%;" class="h-full rounded-full ${over ? 'bg-[#C46B52]' : 'bg-[#5D7A64]'} transition-all"></div>
+            <div class="w-full h-2 rounded-full bg-[#E8DAC6] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ${over ? 'bg-[#C46B52]' : 'bg-[#5D7A64]'}" style="width: ${pct}%;"></div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Member Breakdown
+      // Member Breakdown (Tappable -> Scrollable Detail Popup)
       document.getElementById('dash-member-breakdown').innerHTML = state.members.filter(m => m.enabled).map(m => {
         const spent = monthTxs.filter(t => t.member === m.id).reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const share = totalExpense > 0 ? Math.round((spent / totalExpense) * 100) : 0;
         return `
-          <div class="p-2.5 rounded-2xl bg-[#F1E5D2] border border-[#D5C1A5] flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-open-member-detail="${m.id}"
+            class="w-full p-2.5 rounded-2xl bg-[#F1E5D2] hover:bg-[#E7D8C0] border border-[#D5C1A5] flex items-center justify-between gap-2 text-left active:scale-[0.99] transition"
+          >
             <div class="flex items-center gap-2.5 min-w-0">
               <div style="background: ${m.grad};" class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 text-[#FFFBF4]">${m.emoji}</div>
               <span class="text-xs font-extrabold text-[#2C221A] truncate">${escapeHtml(m.name)}</span>
             </div>
-            <div class="text-right shrink-0 tabular-nums">
-              <span class="text-xs font-extrabold text-[#2C221A]">${formatYen(spent)}</span>
-              <span class="text-[10px] font-bold text-[#786655] ml-1">(${share}%)</span>
+            <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
+              <div class="text-right">
+                <span class="text-xs font-extrabold text-[#2C221A]">${formatYen(spent)}</span>
+                <span class="text-[10px] font-bold text-[#786655] ml-1">(${share}%)</span>
+              </div>
+              <span class="text-xs font-bold text-[#9A8470]">›</span>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
 
-      // Payment Method Breakdown
+      // Payment Method Breakdown (Tappable -> Scrollable Detail Popup)
       document.getElementById('dash-payment-breakdown').innerHTML = PAYMENT_METHODS.map(pm => {
         const spent = monthTxs.filter(t => t.payment === pm.id).reduce((s, t) => s + (Number(t.amount) || 0), 0);
         return `
-          <div class="p-2.5 rounded-2xl bg-[#F1E5D2] border border-[#D5C1A5] space-y-1 min-w-0">
-            <span class="text-[11px] font-bold text-[#786655] block truncate">${pm.name}</span>
+          <button
+            type="button"
+            data-open-payment-detail="${pm.id}"
+            class="p-2.5 rounded-2xl bg-[#F1E5D2] hover:bg-[#E7D8C0] border border-[#D5C1A5] space-y-1 min-w-0 text-left active:scale-[0.98] transition"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-[#786655] block truncate">${pm.name}</span>
+              <span class="text-xs font-bold text-[#9A8470] shrink-0">›</span>
+            </div>
             <span class="text-xs font-extrabold text-[#2C221A] tabular-nums block">${formatYen(spent)}</span>
-          </div>
+          </button>
         `;
       }).join('');
 
@@ -2331,6 +2473,14 @@ payment候補: card, qr, cash, bank
 
       document.getElementById('settings-fixed-list').innerHTML = state.fixedItems.map(item => `
         <div class="p-2.5 rounded-2xl bg-[#F1E5D2] border border-[#D5C1A5] flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            data-edit-fixed-emoji="${item.id}"
+            class="w-9 h-9 rounded-xl bg-[#FAF3E6] hover:bg-[#EFE2CE] border border-[#D5C1A5] flex items-center justify-center text-lg shrink-0 active:scale-95 transition"
+            aria-label="${escapeHtml(item.name)}のアイコンを変更"
+          >
+            ${getFixedItemEmoji(item)}
+          </button>
           <input type="text" data-fixed-master-name="${item.id}" value="${escapeHtml(item.name)}" class="warm-field rounded-xl px-2.5 py-1.5 text-xs font-bold flex-1" />
           <div class="flex items-center gap-1 bg-[#FAF3E6] border border-[#D4BF9F] rounded-xl px-2 py-1.5 shrink-0">
             <span class="text-xs font-bold text-[#A8543E]">¥</span>
@@ -2408,13 +2558,49 @@ payment候補: card, qr, cash, bank
         const editEmojiBtn = e.target.closest('[data-edit-member-emoji]');
         if (editEmojiBtn) {
           e.stopPropagation();
-          openEmojiPicker(editEmojiBtn.dataset.editMemberEmoji);
+          openEmojiPicker(editEmojiBtn.dataset.editMemberEmoji, 'member');
+          return;
+        }
+
+        const editFixedEmojiBtn = e.target.closest('[data-edit-fixed-emoji]');
+        if (editFixedEmojiBtn) {
+          e.stopPropagation();
+          openEmojiPicker(editFixedEmojiBtn.dataset.editFixedEmoji, 'fixed');
           return;
         }
 
         const chooseEmojiBtn = e.target.closest('[data-choose-emoji]');
         if (chooseEmojiBtn) {
-          applyMemberEmoji(chooseEmojiBtn.dataset.chooseEmoji);
+          applySelectedEmoji(chooseEmojiBtn.dataset.chooseEmoji);
+          return;
+        }
+
+        const pickScanMemberBtn = e.target.closest('[data-pick-scan-member]');
+        if (pickScanMemberBtn) {
+          state.scanMember = pickScanMemberBtn.dataset.pickScanMember;
+          renderScanMemberOptions();
+          return;
+        }
+
+        const openMemberDetailBtn = e.target.closest('[data-open-member-detail]');
+        if (openMemberDetailBtn) {
+          const m = getMemberById(openMemberDetailBtn.dataset.openMemberDetail);
+          const ym = state.selectedMonth;
+          const items = state.transactions.filter(
+            t => normalizeDateISO(t.date).slice(0, 7) === ym && t.member === m.id
+          );
+          openBreakdownDetailModal(`${m.emoji} ${m.name}の支出（${formatMonthJapanese(ym)}）`, items);
+          return;
+        }
+
+        const openPaymentDetailBtn = e.target.closest('[data-open-payment-detail]');
+        if (openPaymentDetailBtn) {
+          const pm = getPaymentById(openPaymentDetailBtn.dataset.openPaymentDetail);
+          const ym = state.selectedMonth;
+          const items = state.transactions.filter(
+            t => normalizeDateISO(t.date).slice(0, 7) === ym && t.payment === pm.id
+          );
+          openBreakdownDetailModal(`${pm.name}の支出（${formatMonthJapanese(ym)}）`, items);
           return;
         }
 
@@ -2666,8 +2852,14 @@ payment候補: card, qr, cash, bank
       });
       document.getElementById('emoji-custom-apply').addEventListener('click', () => {
         const val = document.getElementById('emoji-custom-input').value.trim();
-        if (val) applyMemberEmoji(val);
+        if (val) applySelectedEmoji(val);
         else closeEmojiPicker();
+      });
+
+      // Breakdown Detail Popup Modal
+      document.getElementById('breakdown-detail-close').addEventListener('click', closeBreakdownDetailModal);
+      document.getElementById('breakdown-detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'breakdown-detail-modal') closeBreakdownDetailModal();
       });
 
       // Settings: Members
